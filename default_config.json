@@ -1,0 +1,13 @@
+{   
+    "fit_form_factor":true,
+    "init_r_guess":70,
+    "conc_est":false,
+    "conc_est_params":
+    {
+        "cap_thickness":0.088,
+         "tin_frac":0.05,
+         "bkg":"hexane"
+    }
+}
+            
+            
