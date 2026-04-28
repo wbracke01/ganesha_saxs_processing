@@ -57,7 +57,7 @@ class fit_1D:
         
         self.data = self.handle_input(input_path)
         self.config = self.load_config(config)
-        self.data_folder_name = input_path.split('/')[-3]
+        self.data_folder_name = input_path.split(os.sep)[-3]
         
         
         if "sample_name" in config_inputs:
@@ -357,7 +357,7 @@ class fit_1D:
         cmap = matplotlib.colormaps['tab20']
         
         if batch:
-            fig, ax = plt.subplots()
+            fig_form, ax_form= plt.subplots()
             filename = os.path.join(self.form_fit_plot_folder, f'batch_{self.data_folder_name}.png')    
             
 
@@ -380,21 +380,22 @@ class fit_1D:
             if not batch:
                 fig, ax = plt.subplots()
                 filename = os.path.join(self.form_fit_plot_folder, f'{key}_form_fit.png')
-            ax.errorbar(q, I, yerr=Ie, fmt='o', color = cmap(i), markersize=6, markerfacecolor = 'none', label=fit_statement, zorder = 1)
-            ax.plot(q, form_I, ls = '--', zorder = 3, color = 'black')
-            ax.axvline(x=q1, ymin=min(I), ymax=max(I), alpha=0.3, zorder = 2, color = cmap(i))
-            ax.axvline(x=q2, ymin=min(I), ymax=max(I), alpha=0.3, zorder = 2, color = cmap(i))
+            ax_form.errorbar(q, I, yerr=Ie, fmt='o', color = cmap(i), markersize=6, markerfacecolor = 'none', label=fit_statement, zorder = 1)
+            ax_form.plot(q, form_I, ls = '--', zorder = 3, color = 'black')
+            ax_form.axvline(x=q1, ymin=min(I), ymax=max(I), alpha=0.3, zorder = 2, color = cmap(i))
+            ax_form.axvline(x=q2, ymin=min(I), ymax=max(I), alpha=0.3, zorder = 2, color = cmap(i))
             
-            ax.set_xscale('log')
-            ax.set_yscale('log')
-            ax.set_xlabel('q (1/A)')
-            ax.set_ylabel('Intensity (a.u.)')
-            ax.legend(fontsize = 8, frameon=False)
+            ax_form.set_xscale('log')
+            ax_form.set_yscale('log')
+            ax_form.set_xlabel('q (1/A)')
+            ax_form.set_ylabel('Intensity (a.u.)')
+            ax_form.legend(fontsize = 8, frameon=False)
 
             if not batch and self.save:
-                fig.savefig(filename)
+                fig_form.savefig(filename)
         if batch and self.save:
-            fig.savefig(filename)
+            filename = os.path.join(self.form_fit_plot_folder, f'batch_form_fit.png')
+            fig_form.savefig(filename)
 
 
 
@@ -414,8 +415,10 @@ class fit_1D:
             ax.set_xscale('log')
             ax.set_xlabel('q (1/A)')
             ax.set_ylabel('S(q)')
-            ax.set_title(f'Structure Factor for {key}')
+            
             ax.legend()
+
+        
 
     def b2(self, ref_indx_and_conc = 0, b2_concs = None, title = None):
         def b2_quadratic(q,s0,n):
@@ -615,14 +618,11 @@ class fit_1D:
 
 
 def main():
-    data_path = '/Users/brackw/Library/CloudStorage/Dropbox-UniversityofMichigan/Will Brackett/Research/SAXS_data/B2_charge_size_series/20nm'
-    data_path = '/Users/brackw/Library/CloudStorage/Dropbox-UniversityofMichigan/Will Brackett/Research/SAXS_data/20260304_WB50_AB68/2026-02-26 WB50 AB68/npy/bkg_sub'
-    data_path = '/Users/brackw/Library/CloudStorage/Dropbox-UniversityofMichigan/Will Brackett/Research/SAXS_data/20260327_Conc_test/npy/bkg_sub'
-    # data_path = '/Users/brackw/Library/CloudStorage/Dropbox-UniversityofMichigan/Will Brackett/Research/SAXS_data/20251127_APS_final/npy/bkg_sub/working_stock'
-    fit = fit_1D(data_path,config = "default_config.json", save_folder = 'saxs_test',conc_est = True)
-    fit.plot_form_fit(batch=False)
-    # fit.structure_factor()
-    # fit.plot_structure_factor(batch = True)
+    data_path = '/Users/brackw/Downloads/20260402 Composite gel (PL-ITO)/npy/bkg_sub'
+    fit = fit_1D(data_path,config = "default_config.json", save_folder = "20260427_Johnny",conc_est = True, conc_est_params = {"tin_frac": 0.5, "bkg": 'dmf', "cap_thickness": 0.15})
+    fit.plot_form_fit(batch = True)
+    fit.structure_factor()
+    fit.plot_structure_factor(batch = True)
     fit.update_log()
     # b2_concs_20 =[1,5,10,15,20,50,100,150,200,250]
     # b2_concs_17 = [5,50,100,150,200,250]
